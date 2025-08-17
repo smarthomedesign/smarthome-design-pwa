@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Manual Device Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { border: 1px solid #ccc; padding: 15px; margin: 10px 0; border-radius: 5px; }
+        .btn { padding: 10px 20px; margin: 5px; border: none; border-radius: 5px; cursor: pointer; background: #007bff; color: white; }
+        .btn:hover { background: #0056b3; }
+        .result { margin: 10px 0; padding: 10px; background: #f8f9fa; border-radius: 5px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        input, select { padding: 8px; margin: 5px; border: 1px solid #ccc; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <h1>Smart Home Design - Manual Device Test</h1>
+    
+    <div class="test-section">
+        <h3>🔍 Test Device Discovery</h3>
+        <p>Device IP: <input type="text" id="deviceIP" value="192.168.1.44" placeholder="Enter device IP"></p>
+        <p>Device Port: <input type="number" id="devicePort" value="80" placeholder="80"></p>
+        <button class="btn" onclick="testDeviceDiscovery()">Test Device Discovery</button>
+        <div id="discoveryResult" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>🎛️ Test Device Controls</h3>
+        <p>Device Type: 
+            <select id="deviceType">
+                <option value="water-valve">Water Valve</option>
+                <option value="aquarium">Aquarium</option>
+                <option value="pet-feeder">Pet Feeder</option>
+                <option value="toilet">Toilet</option>
+                <option value="camera">Camera</option>
+                <option value="sensor">Sensor</option>
+                <option value="webled">WebLed</option>
+                <option value="shelly">Shelly</option>
+            </select>
+        </p>
+        <button class="btn" onclick="testDeviceControls()">Test Device Controls</button>
+        <div id="controlsResult" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>🔧 Test ESPHome Commands</h3>
+        <p>Command: 
+            <select id="esphomeCommand">
+                <option value="switch.turn_on">switch.turn_on</option>
+                <option value="switch.turn_off">switch.turn_off</option>
+                <option value="switch.toggle">switch.toggle</option>
+                <option value="script.execute">script.execute</option>
+            </select>
+        </p>
+        <p>Entity ID: <input type="text" id="entityId" value="valve_id" placeholder="valve_id"></p>
+        <button class="btn" onclick="testEspHomeCommand()">Test ESPHome Command</button>
+        <div id="commandResult" class="result"></div>
+    </div>
+
+    <script>
+        // Load device manager
+        if (typeof DeviceManager === 'undefined') {
+            // Load device manager script
+            const script = document.createElement('script');
+            script.src = 'deviceManager.js';
+            document.head.appendChild(script);
+        }
+
+        async function testDeviceDiscovery() {
+            const result = document.getElementById('discoveryResult');
+            const ip = document.getElementById('deviceIP').value;
+            const port = document.getElementById('devicePort').value;
+            
+            result.textContent = 'Testing device discovery...';
+            result.className = 'result';
+            
+            try {
+                // Test basic connectivity
+                const response = await fetch(`http://${ip}:${port}/`, {
+                    method: 'GET',
+                    timeout: 3000
+                });
+                
+                if (response.ok) {
+                    const content = await response.text();
+                    result.innerHTML = `
+                        <strong>✅ Device Found!</strong><br>
+                        <strong>IP:</strong> ${ip}:${port}<br>
+                        <strong>Status:</strong> ${response.status} ${response.statusText}<br>
+                        <strong>Content Type:</strong> ${response.headers.get('content-type')}<br>
+                        <strong>Content Preview:</strong> ${content.substring(0, 200)}...<br>
+                        <br>
+                        <strong>ESPHome Detection:</strong> ${content.includes('esphome') ? '✅ Yes' : '❌ No'}<br>
+                        <strong>Water Valve Keywords:</strong> ${content.toLowerCase().includes('water') || content.toLowerCase().includes('valve') ? '✅ Found' : '❌ Not Found'}<br>
+                        <strong>Device Name:</strong> ${extractDeviceName(content)}<br>
+                    `;
+                    result.className = 'result success';
+                } else {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+            } catch (error) {
+                result.textContent = `❌ Error: ${error.message}`;
+                result.className = 'result error';
+            }
+        }
+
+        function extractDeviceName(content) {
+            // Try to extract device name from various sources
+            const titleMatch = content.match(/<title[^>]*>([^<]+)<\/title>/i);
+            if (titleMatch) return titleMatch[1].trim();
+            
+            const h1Match = content.match(/<h1[^>]*>([^<]+)<\/h1>/i);
+            if (h1Match) return h1Match[1].trim();
+            
+            return 'Unknown';
+        }
+
+        async function testDeviceControls() {
+            const result = document.getElementById('controlsResult');
+            const deviceType = document.getElementById('deviceType').value;
+            const ip = document.getElementById('deviceIP').value;
+            const port = document.getElementById('devicePort').value;
+            
+            result.textContent = 'Testing device controls...';
+            result.className = 'result';
+            
+            try {
+                // Create a mock device object
+                const device = {
+                    id: `${ip}:${port}`,
+                    name: 'SHD RO Water Valve',
+                    type: deviceType,
+                    ip: ip,
+                    port: port,
+                    status: 'online',
+                    lastSeen: new Date()
+                };
+                
+                // Test if device manager is available
+                if (typeof window.deviceManager === 'undefined') {
+                    throw new Error('Device manager not loaded');
+                }
+                
+                // Get controls for the device
+                const controls = await window.deviceManager.getDeviceControls(device);
+                
+                result.innerHTML = `
+                    <strong>✅ Device Controls Generated!</strong><br>
+                    <strong>Device Type:</strong> ${deviceType}<br>
+                    <strong>Device Name:</strong> ${device.name}<br>
+                    <strong>Controls Length:</strong> ${controls.length} characters<br>
+                    <br>
+                    <strong>Controls Preview:</strong><br>
+                    <div style="max-height: 200px; overflow-y: auto; border: 1px solid #ccc; padding: 10px; background: white;">
+                        ${controls.substring(0, 500)}...
+                    </div>
+                `;
+                result.className = 'result success';
+            } catch (error) {
+                result.textContent = `❌ Error: ${error.message}`;
+                result.className = 'result error';
+            }
+        }
+
+        async function testEspHomeCommand() {
+            const result = document.getElementById('commandResult');
+            const command = document.getElementById('esphomeCommand').value;
+            const entityId = document.getElementById('entityId').value;
+            const ip = document.getElementById('deviceIP').value;
+            const port = document.getElementById('devicePort').value;
+            
+            result.textContent = `Testing ESPHome command: ${command} ${entityId}...`;
+            result.className = 'result';
+            
+            try {
+                const url = `http://${ip}:${port}/api/${command}`;
+                const data = {
+                    entity_id: entityId
+                };
+
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Basic ${btoa('admin:1rQBr6lqYRBCVWZ0Ujv6hJt2kF+/9AJ+/cAqj29FjXw=')}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    const responseData = await response.json();
+                    result.innerHTML = `
+                        <strong>✅ Command Successful!</strong><br>
+                        <strong>Command:</strong> ${command}<br>
+                        <strong>Entity:</strong> ${entityId}<br>
+                        <strong>Response:</strong> ${JSON.stringify(responseData, null, 2)}<br>
+                    `;
+                    result.className = 'result success';
+                } else {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+            } catch (error) {
+                result.textContent = `❌ Error: ${error.message}`;
+                result.className = 'result error';
+            }
+        }
+
+        // Auto-load device manager
+        window.addEventListener('load', () => {
+            if (typeof DeviceManager !== 'undefined') {
+                window.deviceManager = new DeviceManager();
+            }
+        });
+    </script>
+</body>
+</html>

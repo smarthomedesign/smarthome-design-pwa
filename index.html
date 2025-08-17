@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Home Design - Device Control</title>
+    <meta name="description" content="Smart Home Design - Control your ESPHome devices">
+    <meta name="theme-color" content="#2563eb">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="icons/icon-192x192.png">
+    <link rel="apple-touch-icon" href="icons/icon-192x192.png">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="styles.css" rel="stylesheet">
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-home"></i>
+                    <span>Smart Home Design</span>
+                </div>
+                <div class="header-actions">
+                    <button id="scanDevices" class="btn btn-primary">
+                        <i class="fas fa-search"></i>
+                        Scan Devices
+                    </button>
+                    <button id="settingsBtn" class="btn btn-secondary">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Loading Screen -->
+        <div id="loadingScreen" class="loading-screen">
+            <div class="loading-content">
+                <div class="spinner"></div>
+                <h2>Smart Home Design</h2>
+                <p>Connecting to your devices...</p>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Device Discovery -->
+            <section id="deviceDiscovery" class="section">
+                <div class="section-header">
+                    <h2><i class="fas fa-wifi"></i> Device Discovery</h2>
+                    <p>Scan your network for Smart Home Design devices</p>
+                </div>
+                <div class="discovery-controls">
+                    <button id="startDiscovery" class="btn btn-primary">
+                        <i class="fas fa-search"></i>
+                        Start Discovery
+                    </button>
+                    <div class="discovery-status">
+                        <span id="discoveryStatus">Ready to scan</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Device Grid -->
+            <section id="deviceGrid" class="section">
+                <div class="section-header">
+                    <h2><i class="fas fa-microchip"></i> Your Devices</h2>
+                    <div class="device-filters">
+                        <select id="deviceTypeFilter" class="filter-select">
+                            <option value="">All Types</option>
+                            <option value="aquarium">Aquarium Controller</option>
+                            <option value="pet-feeder">Pet Feeder</option>
+                            <option value="toilet">Toilet Flush</option>
+                            <option value="water-valve">Water Valve</option>
+                            <option value="camera">Camera</option>
+                            <option value="webled">WebLed Device</option>
+                        </select>
+                        <select id="statusFilter" class="filter-select">
+                            <option value="">All Status</option>
+                            <option value="online">Online</option>
+                            <option value="offline">Offline</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="devicesContainer" class="devices-grid">
+                    <!-- Devices will be dynamically added here -->
+                </div>
+            </section>
+
+            <!-- Device Details Modal -->
+            <div id="deviceModal" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 id="modalDeviceName">Device Name</h3>
+                        <button class="modal-close" id="closeModal">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div id="deviceControls">
+                            <!-- Device-specific controls will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Modal -->
+            <div id="settingsModal" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>Settings</h3>
+                        <button class="modal-close" id="closeSettings">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="settings-section">
+                            <h4>Network Configuration</h4>
+                            <div class="form-group">
+                                <label for="networkRange">Network Range:</label>
+                                <input type="text" id="networkRange" value="192.168.1.0/24" placeholder="192.168.1.0/24">
+                            </div>
+                            <div class="form-group">
+                                <label for="scanTimeout">Scan Timeout (seconds):</label>
+                                <input type="number" id="scanTimeout" value="30" min="10" max="120">
+                            </div>
+                        </div>
+                        <div class="settings-section">
+                            <h4>Authentication</h4>
+                            <div class="form-group">
+                                <label for="defaultUsername">Default Username:</label>
+                                <input type="text" id="defaultUsername" value="admin">
+                            </div>
+                            <div class="form-group">
+                                <label for="defaultPassword">Default Password:</label>
+                                <input type="password" id="defaultPassword" value="">
+                            </div>
+                        </div>
+                        <div class="settings-section">
+                            <h4>App Settings</h4>
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="autoScan" checked>
+                                    Auto-scan on startup
+                                </label>
+                            </div>
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="notifications" checked>
+                                    Enable notifications
+                                </label>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" data-section="devices">
+                <i class="fas fa-home"></i>
+                <span>Devices</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script src="app.js"></script>
+    <script src="deviceManager.js"></script>
+    <script src="uiManager.js"></script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Create PWA Icons</title>
+</head>
+<body>
+    <h1>Creating PWA Icons...</h1>
+    <div id="status"></div>
+    
+    <script>
+        const sizes = [72, 96, 128, 144, 152, 192, 384, 512];
+        let created = 0;
+        
+        function createIcon(size) {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            
+            // Blue background
+            ctx.fillStyle = '#2563eb';
+            ctx.fillRect(0, 0, size, size);
+            
+            // White text
+            ctx.fillStyle = 'white';
+            ctx.font = `bold ${size/4}px Arial`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('SHD', size/2, size/2);
+            
+            return canvas;
+        }
+        
+        function downloadIcon(canvas, filename) {
+            return new Promise((resolve) => {
+                canvas.toBlob((blob) => {
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.download = filename;
+                    link.href = url;
+                    link.click();
+                    URL.revokeObjectURL(url);
+                    resolve();
+                });
+            });
+        }
+        
+        async function createAllIcons() {
+            const status = document.getElementById('status');
+            
+            for (const size of sizes) {
+                status.innerHTML = `Creating icon-${size}x${size}.png...`;
+                const canvas = createIcon(size);
+                const filename = `icon-${size}x${size}.png`;
+                await downloadIcon(canvas, filename);
+                created++;
+            }
+            
+            status.innerHTML = `✅ Created ${created} icons! Check your downloads folder.`;
+        }
+        
+        // Start creating icons when page loads
+        window.onload = createAllIcons;
+    </script>
+</body>
+</html>

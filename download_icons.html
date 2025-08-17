@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Download PWA Icons</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; text-align: center; }
+        .status { margin: 20px; padding: 10px; background: #f0f0f0; border-radius: 5px; }
+        .icon-preview { display: inline-block; margin: 10px; border: 1px solid #ccc; padding: 10px; }
+    </style>
+</head>
+<body>
+    <h1>Smart Home Design - PWA Icon Downloader</h1>
+    <div class="status" id="status">Preparing to download icons...</div>
+    <div id="previews"></div>
+    
+    <script>
+        const sizes = [72, 96, 128, 144, 152, 192, 384, 512];
+        let downloaded = 0;
+        
+        function createIcon(size) {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            
+            // Blue background (#2563eb)
+            ctx.fillStyle = '#2563eb';
+            ctx.fillRect(0, 0, size, size);
+            
+            // White text
+            ctx.fillStyle = 'white';
+            ctx.font = `bold ${size/4}px Arial`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('SHD', size/2, size/2);
+            
+            return canvas;
+        }
+        
+        function downloadIcon(canvas, filename) {
+            return new Promise((resolve) => {
+                canvas.toBlob((blob) => {
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.download = filename;
+                    link.href = url;
+                    link.click();
+                    URL.revokeObjectURL(url);
+                    setTimeout(resolve, 100); // Small delay to prevent browser blocking
+                });
+            });
+        }
+        
+        async function downloadAllIcons() {
+            const status = document.getElementById('status');
+            const previews = document.getElementById('previews');
+            
+            status.textContent = 'Starting download...';
+            
+            for (let i = 0; i < sizes.length; i++) {
+                const size = sizes[i];
+                const filename = `icon-${size}x${size}.png`;
+                
+                status.textContent = `Downloading ${filename}... (${i + 1}/${sizes.length})`;
+                
+                const canvas = createIcon(size);
+                await downloadIcon(canvas, filename);
+                downloaded++;
+                
+                // Add preview
+                const preview = document.createElement('div');
+                preview.className = 'icon-preview';
+                preview.innerHTML = `
+                    <h4>${size}x${size}</h4>
+                    ${canvas.outerHTML}
+                    <p>✅ Downloaded</p>
+                `;
+                previews.appendChild(preview);
+            }
+            
+            status.textContent = `✅ Successfully downloaded ${downloaded} icons!`;
+            status.style.background = '#d4edda';
+            status.style.color = '#155724';
+        }
+        
+        // Start downloading when page loads
+        window.onload = downloadAllIcons;
+    </script>
+</body>
+</html>

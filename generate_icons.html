@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Generate PWA Icons</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .icon-preview { display: inline-block; margin: 10px; border: 1px solid #ccc; }
+        .download-btn { display: block; margin: 5px; padding: 5px 10px; background: #007bff; color: white; text-decoration: none; border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <h1>Smart Home Design - PWA Icon Generator</h1>
+    <p>Click the download buttons to save each icon:</p>
+    
+    <div id="icons"></div>
+    
+    <script>
+        const sizes = [72, 96, 128, 144, 152, 192, 384, 512];
+        const iconsContainer = document.getElementById('icons');
+        
+        function createIcon(size) {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            
+            // Blue background (#2563eb)
+            ctx.fillStyle = '#2563eb';
+            ctx.fillRect(0, 0, size, size);
+            
+            // White text
+            ctx.fillStyle = 'white';
+            ctx.font = `bold ${size/4}px Arial`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('SHD', size/2, size/2);
+            
+            return canvas;
+        }
+        
+        function downloadIcon(canvas, filename) {
+            canvas.toBlob((blob) => {
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.download = filename;
+                link.href = url;
+                link.click();
+                URL.revokeObjectURL(url);
+            });
+        }
+        
+        // Generate all icons
+        sizes.forEach(size => {
+            const iconDiv = document.createElement('div');
+            iconDiv.className = 'icon-preview';
+            
+            const canvas = createIcon(size);
+            const filename = `icon-${size}x${size}.png`;
+            
+            iconDiv.innerHTML = `
+                <h3>${size}x${size}</h3>
+                <div style="border: 1px solid #ccc; display: inline-block;">
+                    ${canvas.outerHTML}
+                </div>
+                <br>
+                <a href="#" class="download-btn" onclick="downloadIcon(document.querySelector('canvas[width=\\'${size}\\']'), '${filename}'); return false;">
+                    Download ${filename}
+                </a>
+            `;
+            
+            iconsContainer.appendChild(iconDiv);
+        });
+    </script>
+</body>
+</html>
